@@ -3,9 +3,11 @@
 Kullanıcı girişli, MySQL destekli film ve dizi takip/keşif uygulaması.
 Node.js (Express) backend, frontend'i (`public/`) ve TMDB vekilini aynı adresten sunar.
 
-**Canlı site:** _(Render'a yayınlandıktan sonra adres buraya eklenecek: https://vizyon-v2.onrender.com)_
+**Canlı site:** https://vizyon-v2.onrender.com
 
-Bu sürüm Node.js sunucusu ve MySQL veritabanı gerektirdiği için GitHub Pages'te değil, [Render](https://render.com) üzerinde yayınlanır (aşağıda **Yayınlama**). Girişsiz statik sürüm: https://eylyilmaz.github.io/vizyon/ ([kaynak kodu](https://github.com/eylyilmaz/vizyon))
+> Ücretsiz sunucu bir süre ziyaret edilmezse uyku moduna geçer; ilk açılış 30-60 saniye sürebilir.
+
+Bu sürüm Node.js sunucusu ve MySQL veritabanı gerektirdiği için GitHub Pages'te değil, [Render](https://render.com) (sunucu) ve [TiDB Cloud](https://tidbcloud.com) (MySQL uyumlu veritabanı) üzerinde yayınlanır (aşağıda **Yayınlama**). Girişsiz statik sürüm: https://eylyilmaz.github.io/vizyon/ ([kaynak kodu](https://github.com/eylyilmaz/vizyon))
 
 ## Gereksinimler
 - Node.js 20.12 veya üstü
@@ -40,17 +42,17 @@ Bu sürüm Node.js sunucusu ve MySQL veritabanı gerektirdiği için GitHub Page
 
 Not: Sayfayı `index.html` dosyasına çift tıklayarak açmayın; giriş ve veriler için sunucu üzerinden açılmalıdır.
 
-## Yayınlama (Render + bulut MySQL)
+## Yayınlama (Render + TiDB Cloud)
 
-Uygulama ücretsiz olarak **Render** (Node.js sunucusu) ve **Aiven** (MySQL 8 veritabanı) ile yayınlanabilir. Repodaki `render.yaml` Render ayarlarını hazır içerir.
+Canlı site ücretsiz olarak **Render** (Node.js sunucusu) ve **TiDB Cloud Starter** (MySQL uyumlu veritabanı) ile çalışır. Veritabanı Render'ın geçici diskinde değil, ayrı bir hizmette durduğu için yeniden dağıtımlarda veri kaybolmaz. Repodaki `render.yaml` Render ayarlarını hazır içerir.
 
-1. **Veritabanı (Aiven):** [aiven.io](https://aiven.io) hesabı açın → *Create service* → **MySQL**, *Free plan* → servis açılınca *Overview* sayfasından **Host, Port, User, Password** değerlerini ve **CA certificate** içeriğini alın.
+1. **Veritabanı (TiDB Cloud):** [tidbcloud.com](https://tidbcloud.com) hesabı açın → ücretsiz **Starter** kümesi → *Connect* → *Generate Password* → **Host, Port, User, Password** değerlerini alın.
 2. **Sunucu (Render):** [render.com](https://render.com) hesabını GitHub ile açın → *New* → **Blueprint** → bu repoyu seçin. Render, `render.yaml` dosyasındaki ayarları okur ve gizli değerleri sorar:
 
    | Değişken | Değer |
    |---|---|
-   | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` | Aiven'daki bağlantı bilgileri |
-   | `DB_SSL_CA` | Aiven'daki CA sertifikasının tamamı (`-----BEGIN CERTIFICATE-----` ile başlayan metin) |
+   | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` | TiDB Cloud bağlantı bilgileri |
+   | `DB_SSL_CA` | TiDB Cloud için boş bırakın (sertifika sistemce doğrulanır). Kendi CA'sını veren sağlayıcılarda (ör. Aiven) sertifika metni |
    | `TMDB_API_KEY` | TMDB v3 API anahtarı |
 
    `DB_NAME=vizyon`, `DB_SSL=true`, `DB_AUTO_INIT=true`, `COOKIE_SECURE=true`, `TRUST_PROXY=1` dosyada hazır gelir.
@@ -58,7 +60,7 @@ Uygulama ücretsiz olarak **Render** (Node.js sunucusu) ve **Aiven** (MySQL 8 ve
 
 Notlar:
 - Render'ın ücretsiz planında site bir süre ziyaret edilmezse uyku moduna geçer; ilk açılış 30-60 saniye sürebilir.
-- TiDB Cloud gibi başka bir MySQL uyumlu servis de kullanılabilir (`DB_SSL=true`; TiDB'de `DB_SSL_CA` boş bırakılabilir).
+- Aiven'ın ücretsiz MySQL planı kaldırıldığı için TiDB Cloud kullanılır; başka bir MySQL 8 / uyumlu servis de aynı değişkenlerle çalışır.
 - Gizli değerler yalnızca Render panelinde tutulur; repoya yazılmaz.
 
 ## Güvenlik

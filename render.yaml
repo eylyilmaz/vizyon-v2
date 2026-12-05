@@ -29,7 +29,7 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: DB_SSL_CA          # Aiven: "CA certificate" içeriği. TiDB Cloud için boş bırakılabilir.
+      - key: DB_SSL_CA          # TiDB Cloud: boş. Kendi CA sertifikasını veren sağlayıcılarda (ör. Aiven) sertifika metni.
         sync: false
       - key: TMDB_API_KEY
         sync: false
