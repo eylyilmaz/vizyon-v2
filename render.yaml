@@ -1,0 +1,35 @@
+# Render Blueprint: Render panelinde "New → Blueprint" ile bu repo seçilince web servisi otomatik kurulur.
+# Gizli değerler (sync: false) repoya yazılmaz; kurulum sırasında Render panelinde girilir.
+services:
+  - type: web
+    name: vizyon-v2
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY        # Render'ın vekili arkasında gerçek istemci IP'si (giriş deneme sınırı için)
+        value: "1"
+      - key: COOKIE_SECURE      # Render HTTPS sunar; oturum çerezi yalnızca HTTPS'te gönderilsin
+        value: "true"
+      - key: DB_AUTO_INIT       # ilk açılışta tablolar yoksa oluşturulur
+        value: "true"
+      - key: DB_SSL             # bulut MySQL bağlantısı şifreli
+        value: "true"
+      - key: DB_NAME
+        value: vizyon
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL_CA          # Aiven: "CA certificate" içeriği. TiDB Cloud için boş bırakılabilir.
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false

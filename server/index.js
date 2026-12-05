@@ -8,10 +8,11 @@ const { proxyRoute } = require("./tmdb");
 const auth = require("./auth");
 const library = require("./library");
 const collections = require("./collections");
+const { initSchema } = require("./init-db");
 
 const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", "loopback");
+app.set("trust proxy", config.trustProxy); // yerelde "loopback"; Render gibi vekil arkasında TRUST_PROXY=1
 
 // Temel güvenlik başlıkları
 app.use((req, res, next) => {
@@ -76,10 +77,19 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(config.port, () => {
+app.listen(config.port, async () => {
   console.log(`Vizyon v2 çalışıyor → http://localhost:${config.port}`);
-  if (!config.hasEnvFile) console.warn("Uyarı: .env dosyası bulunamadı (.env.example dosyasını kopyalayın).");
+  if (!config.hasEnvFile && !process.env.DB_HOST) console.warn("Uyarı: .env dosyası bulunamadı (.env.example dosyasını kopyalayın).");
   if (!config.tmdbKey) console.warn("Uyarı: TMDB_API_KEY boş; içerikler yüklenmeyecek.");
+  // Bulutta ilk açılış: tablolar yoksa oluşturulur (DB_AUTO_INIT=true). Var olan veriye dokunulmaz.
+  if (config.autoInitDb) {
+    try {
+      const { name, tables } = await initSchema();
+      console.log(`Şema kontrol edildi: "${name}" veritabanında ${tables.length} tablo.`);
+    } catch (e) {
+      console.warn(`Uyarı: şema uygulanamadı (${e.code || ""} ${e.message}).`);
+    }
+  }
   pool.query("SELECT 1 FROM users LIMIT 1")
     .then(() => console.log(`MySQL bağlantısı tamam (${config.db.user}@${config.db.host}:${config.db.port}/${config.db.database}).`))
     .catch((e) => console.warn(`Uyarı: MySQL'e bağlanılamadı (${e.code || e.message}). "npm run db:check" ile kontrol edin.`));
