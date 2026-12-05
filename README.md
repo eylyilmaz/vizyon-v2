@@ -3,6 +3,9 @@
 Kullanıcı girişli, MySQL destekli film ve dizi takip/keşif uygulaması.
 Node.js (Express) backend, frontend'i (`public/`) ve TMDB vekilini aynı adresten sunar.
 
+**Canlı site:** Bu sürüm Node.js sunucusu ve MySQL veritabanı gerektirdiği için GitHub Pages'te yayınlanamaz; aşağıdaki adımlarla yerelde çalıştırılır (http://localhost:3000).
+Girişsiz statik sürümü tarayıcıda hemen deneyebilirsiniz: https://eylyilmaz.github.io/vizyon/ ([kaynak kodu](https://github.com/eylyilmaz/vizyon))
+
 ## Gereksinimler
 - Node.js 20.12 veya üstü
 - MySQL 8 (yerelde çalışan servis)
