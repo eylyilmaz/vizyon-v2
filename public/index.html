@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vizyon · Film &amp; Dizi Takip ve Keşif</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Vizyon ana sayfa">Vizyon</a>
+
+      <form class="search" id="searchForm" role="search" autocomplete="off">
+        <input type="search" id="searchInput" placeholder="Film veya dizi ara..." aria-label="Film veya dizi ara" />
+      </form>
+
+      <div class="nav-actions">
+        <button type="button" class="wiz-btn" id="wizBtn">✨ Ne İzlesem?</button>
+        <button type="button" class="about-btn" id="aboutBtn">Hakkında</button>
+
+        <!-- Oturum alanı: girişsizken butonlar, girişliyken profil menüsü -->
+        <div class="auth-area" id="authGuest">
+          <button type="button" class="btn" id="loginBtn">Giriş Yap</button>
+          <button type="button" class="btn btn-primary" id="registerBtn">Kayıt Ol</button>
+        </div>
+        <div class="user-menu" id="userMenu" hidden>
+          <button type="button" class="user-chip" id="userChip" aria-haspopup="menu" aria-expanded="false">
+            <span class="avatar" id="userAvatar"></span>
+            <span class="user-name" id="userName"></span>
+          </button>
+          <div class="user-dropdown" id="userDropdown" role="menu" hidden>
+            <p class="user-handle" id="userHandle"></p>
+            <div class="user-stats" id="userStats"></div>
+            <button type="button" class="menu-item" role="menuitem" data-go="profile">👤 Profilim</button>
+            <button type="button" class="menu-item" role="menuitem" data-go="home">🏠 Ana Sayfam</button>
+            <button type="button" class="menu-item" role="menuitem" data-go="my-list">♥ İzleme Listem</button>
+            <div class="menu-section" role="group" aria-labelledby="menuListsHeading">
+              <p class="menu-heading" id="menuListsHeading">Özel Listelerim</p>
+              <div class="menu-lists" id="menuListItems"></div>
+              <button type="button" class="menu-item" role="menuitem" data-go="lists">☰ Tüm Özel Listelerim</button>
+              <button type="button" class="menu-item menu-new" role="menuitem" id="menuNewList">＋ Yeni Liste Oluştur</button>
+            </div>
+            <button type="button" class="menu-item" role="menuitem" id="profileBtn">🎨 Profili Düzenle</button>
+            <button type="button" class="menu-item is-danger" role="menuitem" id="logoutBtn">Çıkış Yap</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs-row">
+      <nav class="tabs" id="tabs" aria-label="Kategoriler">
+        <button class="tab is-active" data-category="home">Ana Sayfa</button>
+        <button class="tab" data-category="popular-movies">Popüler Filmler</button>
+        <button class="tab" data-category="top-rated">En Çok Oy Alanlar</button>
+        <button class="tab" data-category="upcoming">Yakında Gelecekler</button>
+        <button class="tab" data-category="popular-tv">Popüler Diziler</button>
+        <button class="tab" data-category="series">Seriler</button>
+        <button class="tab" data-category="my-list">♥ Listem <span class="badge" id="favCount" hidden>0</span></button>
+        <button class="tab" data-category="lists">☰ Özel Listelerim</button>
+      </nav>
+
+      <select class="genre-select" id="genreSelect" aria-label="Tür seç">
+        <option value="">Tüm Türler</option>
+      </select>
+
+      <select class="genre-select country-select" id="countrySelect" aria-label="Asya ülkesi seç" hidden>
+        <option value="KR">Güney Kore</option>
+        <option value="JP">Japonya</option>
+        <option value="CN">Çin</option>
+        <option value="TH">Tayland</option>
+      </select>
+
+      <button type="button" class="filter-toggle" id="endedToggle" aria-pressed="false" hidden>Sadece Tamamlanmış Diziler</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="status-filter" id="statusFilter" role="group" aria-label="İzleme durumuna göre filtrele" hidden>
+      <button type="button" class="chip is-on" data-status="all" aria-pressed="true">Tümü</button>
+      <button type="button" class="chip" data-status="unwatched" aria-pressed="false">İzlemediklerim</button>
+      <button type="button" class="chip" data-status="watching" aria-pressed="false">Devam Ediliyor</button>
+      <button type="button" class="chip" data-status="watched" aria-pressed="false">İzlediklerim</button>
+    </div>
+
+    <section class="hero" id="hero" aria-label="Öne çıkan içerik" hidden></section>
+
+    <div class="home-view" id="homeView" hidden></div>
+
+    <h1 class="section-title" id="sectionTitle">Ana Sayfa</h1>
+
+    <div class="lists-view" id="listsView" hidden></div>
+    <div class="profile-view" id="profileView" hidden></div>
+
+    <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+    <p class="filter-empty" id="filterEmpty" hidden></p>
+    <div class="grid" id="grid"></div>
+    <div class="series-view" id="seriesView" hidden></div>
+
+    <div class="more-wrap" id="moreWrap" hidden>
+      <button type="button" class="more-btn" id="loadMore">Daha Fazla Yükle</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Hazırlayan: <strong>Eylül Yılmaz</strong> &middot; İçerik ve puanlar TMDB üzerinden sağlanır.
+      <button type="button" class="link-btn" id="footerAbout">Hakkında</button>
+    </p>
+    <p class="footer-legal">
+      Bu ürün TMDB API'sini kullanmaktadır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.
+    </p>
+  </footer>
+
+  <!-- Hakkında -->
+  <div class="modal" id="aboutModal" hidden>
+    <div class="modal-box about-box" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <button class="modal-close" id="aboutClose" aria-label="Kapat">&times;</button>
+      <div class="about-inner">
+        <h2 id="aboutTitle">Hakkında &amp; Veri Kaynağı</h2>
+        <p class="about-lead">Vizyon; film ve dizileri keşfetmeni, izlediğin dizileri bölüm bölüm takip etmeni, izleme listeni hesabına kaydetmeni ve zevkine göre öneriler almanı sağlayan bir takip ve keşif platformudur. Hazırlayan: Eylül Yılmaz.</p>
+        <p class="about-note">Tüm içerik ve puanlar TMDB (The Movie Database) üzerinden sağlanmaktadır. Bu ürün TMDB API'sini kullanmaktadır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ne İzlesem? -->
+  <div class="modal" id="wizardModal" hidden>
+    <div class="modal-box wizard-box" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+      <button class="modal-close" id="wizClose" aria-label="Kapat">&times;</button>
+      <div class="wiz-inner">
+        <p class="wiz-progress" id="wizProgress"></p>
+        <h2 id="wizTitle">Ne İzlesem?</h2>
+        <div id="wizBody"></div>
+        <button type="button" class="link-btn" id="wizBack" hidden>← Geri</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detay (en üstte görünsün diye sonda) -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Kapat">&times;</button>
+      <div class="modal-poster" id="modalPoster"></div>
+      <div class="modal-info">
+        <h2 id="modalTitle"></h2>
+        <p class="modal-type" id="modalType"></p>
+        <p class="modal-original" id="modalOriginal" hidden></p>
+        <div class="tags" id="modalTags"></div>
+        <dl class="facts">
+          <div><dt>TMDB Puanı</dt><dd id="modalRating"></dd></div>
+          <div><dt>Oy sayısı</dt><dd id="modalVotes"></dd></div>
+          <div><dt>Yayın tarihi</dt><dd id="modalDate"></dd></div>
+          <div id="modalExtraBox" hidden><dt id="modalExtraLabel"></dt><dd id="modalExtra"></dd></div>
+        </dl>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="modalTrailer" hidden>▶ Fragmanı İzle</button>
+          <button type="button" class="btn" id="modalFav">♡ Listeme Ekle</button>
+          <button type="button" class="btn" id="modalWatched" hidden>✓ İzledim</button>
+          <button type="button" class="btn" id="modalAddList">＋ Listeye Ekle</button>
+          <a class="btn btn-imdb" id="modalImdb" target="_blank" rel="noopener noreferrer" hidden>IMDb ↗</a>
+        </div>
+        <div class="watch-status" id="modalStatusBox" hidden></div>
+        <div class="user-rating" id="modalRatingBox" hidden></div>
+        <div class="user-note" id="modalNoteBox" hidden></div>
+        <h3>Özet</h3>
+        <p class="modal-overview" id="modalOverview"></p>
+        <div class="modal-more" id="modalMore"></div>
+        <section class="collection" id="modalCollection" hidden></section>
+        <div class="modal-more" id="modalMoreAfter"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fragman oynatıcı (detay penceresinin üstünde) -->
+  <div class="modal lightbox" id="trailerModal" hidden>
+    <div class="lightbox-box" role="dialog" aria-modal="true" aria-label="Fragman">
+      <button class="modal-close" id="trailerClose" aria-label="Fragmanı kapat">&times;</button>
+      <div class="trailer" id="trailerBox"></div>
+    </div>
+  </div>
+
+  <!-- Giriş / Kayıt -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal-box auth-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="authClose" aria-label="Kapat">&times;</button>
+      <div class="auth-inner">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" role="tab" data-mode="login" aria-selected="true">Giriş Yap</button>
+          <button type="button" class="auth-tab" role="tab" data-mode="register" aria-selected="false">Kayıt Ol</button>
+        </div>
+        <h2 id="authTitle">Tekrar hoş geldin</h2>
+        <p class="auth-lead" id="authLead">İzleme listen, bölüm ilerlemen ve sana özel önerilerin seni bekliyor.</p>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <label>Kullanıcı adı veya e-posta
+            <input name="login" autocomplete="username" required />
+          </label>
+          <label>Parola
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <p class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
+        </form>
+
+        <form id="registerForm" class="auth-form" novalidate hidden>
+          <label>Kullanıcı adı
+            <input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.]{3,32}" />
+            <small class="field-error" data-for="username"></small>
+          </label>
+          <label>Profil adı <span class="optional">(isteğe bağlı)</span>
+            <input name="displayName" autocomplete="nickname" maxlength="64" />
+            <small class="field-error" data-for="displayName"></small>
+          </label>
+          <label>E-posta
+            <input name="email" type="email" autocomplete="email" required />
+            <small class="field-error" data-for="email"></small>
+          </label>
+          <label>Parola <span class="optional">(en az 8 karakter)</span>
+            <input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" />
+            <small class="field-error" data-for="password"></small>
+          </label>
+          <p class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Hesap Oluştur</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profil düzenleme -->
+  <div class="modal" id="profileModal" hidden>
+    <div class="modal-box auth-box" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <button class="modal-close" id="profileClose" aria-label="Kapat">&times;</button>
+      <div class="auth-inner">
+        <h2 id="profileTitle">Profili Düzenle</h2>
+        <form id="profileForm" class="auth-form" novalidate>
+          <div class="avatar-preview"><span class="avatar avatar-lg" id="profileAvatar"></span></div>
+          <label>Profil adı
+            <input name="displayName" maxlength="64" required />
+          </label>
+          <fieldset class="color-pick" id="colorPick">
+            <legend>Avatar rengi</legend>
+          </fieldset>
+          <p class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Kaydet</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listeye ekle (özel listeler) -->
+  <div class="modal" id="listPickerModal" hidden>
+    <div class="modal-box auth-box" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <button class="modal-close" id="pickerClose" aria-label="Kapat">&times;</button>
+      <div class="auth-inner">
+        <h2 id="pickerTitle">Listeye Ekle</h2>
+        <p class="auth-lead" id="pickerItem"></p>
+        <div class="picker-lists" id="pickerLists"></div>
+        <form class="picker-new" id="pickerNew" novalidate>
+          <input name="name" maxlength="80" placeholder="Yeni liste adı (ör. Hafta Sonu Maratonu)" aria-label="Yeni liste adı" />
+          <button type="submit" class="btn btn-primary">Oluştur ve Ekle</button>
+        </form>
+        <p class="form-error" id="pickerError" role="alert" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste oluştur / düzenle -->
+  <div class="modal" id="listEditModal" hidden>
+    <div class="modal-box auth-box" role="dialog" aria-modal="true" aria-labelledby="listEditTitle">
+      <button class="modal-close" id="listEditClose" aria-label="Kapat">&times;</button>
+      <div class="auth-inner">
+        <h2 id="listEditTitle">Yeni Liste</h2>
+        <form id="listEditForm" class="auth-form" novalidate>
+          <label>Liste adı
+            <input name="name" maxlength="80" required />
+          </label>
+          <label>Açıklama <span class="optional">(isteğe bağlı)</span>
+            <textarea name="description" maxlength="500" rows="3"></textarea>
+          </label>
+          <p class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Kaydet</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+  <script src="account.js"></script>
+  <script src="collections.js"></script>
+</body>
+</html>
